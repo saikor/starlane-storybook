@@ -1,0 +1,4 @@
+{
+  "desc": "家庭原型不开放搜索索引",
+  "rules": [{ "action": "disallow", "page": "*" }]
+}

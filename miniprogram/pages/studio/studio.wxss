@@ -1,0 +1,50 @@
+.studio { height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; padding: 8px 14px 7px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); padding-bottom: max(7px, env(safe-area-inset-bottom)); }
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; margin-bottom: 7px; }
+.title-group { display: flex; flex-direction: column; }
+.eyebrow { font-size: 10px; color: #9d8574; letter-spacing: 2px; }
+.title { font-size: 20px; font-weight: bold; margin-top: 2px; }
+.top-actions, .edit-actions { display: flex; gap: 6px; align-items: center; }
+.workspace { display: flex; gap: 14px; flex: 1; min-height: 0; }
+.scene-column { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.stage-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.stage { overflow: hidden; border-radius: 20px; background: #fffdf7; box-shadow: 0 3px 0 #e9ddc8; }
+.shop { background: #fff0d7; }
+.scenery, .wall-dots { position: absolute; inset: 0; pointer-events: none; }
+.wall-dots { background-image: radial-gradient(#eace9f 1px, transparent 1px); background-size: 18px 18px; opacity: .4; }
+.window { position: absolute; top: 12%; left: 10%; width: 22%; height: 39%; border: 5px solid #f3c88b; border-radius: 40px 40px 5px 5px; background: #d7efeb; overflow: hidden; }
+.window-sun { position: absolute; width: 25%; height: 35%; border-radius: 50%; top: 12%; left: 15%; background: #ffe69e; }
+.window-cross { position: absolute; left: 48%; width: 5px; height: 100%; background: #f3c88b; }
+.shelf { position: absolute; top: 35%; left: 53%; width: 30%; height: 6px; border-radius: 4px; background: #d4a379; box-shadow: 0 4px 0 #edcfb2; }
+.floor { position: absolute; bottom: 0; height: 32%; width: 100%; background: #ead4ba; border-top: 4px solid #d8ba95; }
+.empty-scene { position: absolute; top: 22%; left: 25%; right: 6%; display: flex; flex-direction: column; align-items: center; gap: 7px; color: #927659; pointer-events: none; font-size: 16px; }
+.empty-icon { font-size: 28px; color: #d9a25a; }
+.empty-small { font-size: 11px; opacity: .8; }
+.sticker { box-sizing: border-box; border: 2px solid transparent; border-radius: 15px; }
+.sticker.selected { border: 2px dashed #8971bd; background: rgba(255,255,255,.2); }
+.sticker-image { width: 100%; height: 100%; pointer-events: none; }
+.character-mouth { position: absolute; width: 100%; text-align: center; left: 0; top: 57%; font-size: 18px; color: #604a3e; pointer-events: none; }
+.scene-caption { height: 34px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; font-size: 11px; color: #8b7865; padding: 2px 4px; }
+.small-button { min-height: 28px; padding: 0 10px; font-size: 11px; background: #f0e6d5; }
+.materials-panel, .acting-panel { width: 160px; display: flex; flex-direction: column; background: #f4ecdc; border-radius: 18px; padding: 10px; box-sizing: border-box; }
+.panel-heading { display: flex; flex-direction: column; gap: 3px; padding-bottom: 6px; font-size: 14px; font-weight: bold; }
+.panel-note { font-size: 10px; font-weight: normal; color: #9b8571; }
+.materials-scroll { flex: 1; min-height: 0; height: 0; }
+.materials-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-bottom: 4px; }
+.material { min-height: 70px; flex-direction: column; font-size: 10px; padding: 4px; background: #fffdf7; }
+.material-image { width: 42px; height: 42px; }
+.acting-panel { align-items: center; justify-content: center; gap: 10px; font-size: 11px; color: #94816b; }
+.acting-icon { font-size: 30px; color: #d1a052; }
+.acting-title { color: #675243; font-size: 15px; font-weight: bold; }
+.toolbar { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 7px; }
+.toolbar button { padding: 0 8px; font-size: 11px; min-height: 44px; }
+.toolbar .face-button { padding: 0; min-width: 44px; font-size: 18px; background: #f2e6fb; }
+.save-status { max-width: 145px; padding: 7px 0; color: #8d8979; font-size: 10px; text-align: right; }
+.save-warning { color: #956525; background: #ffebc4; border-radius: 8px; padding: 8px; }
+@media (max-width: 650px) {
+  .studio { padding-top: 5px; padding-bottom: 5px; }
+  .materials-panel, .acting-panel { width: 125px; padding: 8px; }
+  .title { font-size: 16px; }
+  .toolbar { flex-wrap: wrap; gap: 3px; }
+  .edit-actions { gap: 3px; flex-wrap: wrap; }
+  .save-status { max-width: none; font-size: 9px; }
+}

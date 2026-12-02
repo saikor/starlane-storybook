@@ -1,0 +1,63 @@
+<view class="studio">
+  <view class="topbar">
+    <view class="title-group"><text class="eyebrow">星星街 · 故事小册子</text><text class="title">我的甜品小世界</text></view>
+    <view class="top-actions">
+      <button bindtap="onHelp" aria-label="查看玩法">？</button>
+      <button bindtap="onMute" aria-label="切换声音">{{muted ? '🔇' : '🔊'}}</button>
+      <button class="button-primary" bindtap="onMode">{{acting ? '✂ 回来布置' : '▶ 开始演'}}</button>
+    </view>
+  </view>
+
+  <view class="workspace">
+    <view class="scene-column">
+      <view class="stage-wrap">
+        <movable-area class="stage {{background}}" style="width:{{stageWidth}}px;height:{{stageHeight}}px" bindtap="onStageTap">
+          <view wx:if="{{background === 'shop'}}" class="scenery">
+            <view class="wall-dots"></view>
+            <view class="window"><view class="window-sun"></view><view class="window-cross"></view></view>
+            <view class="shelf"></view><view class="floor"></view>
+          </view>
+          <view wx:if="{{!items.length}}" class="empty-scene"><text class="empty-icon">✦</text><text>这里会发生什么故事？</text><text class="empty-small">从右边选个朋友吧 →</text></view>
+          <movable-view wx:for="{{items}}" wx:key="id" class="sticker {{selectedId === item.id ? 'selected' : ''}}" style="width:{{itemSize}}px;height:{{itemSize}}px;z-index:{{item.layer}}" x="{{item.px}}" y="{{item.py}}" direction="all" animation="{{false}}" inertia="{{false}}" out-of-bounds="{{false}}" data-id="{{item.id}}" bindtouchstart="onItemStart" bindtouchend="onItemEnd" bindtouchcancel="onItemEnd" bindchange="onItemChange" catchtap="onItemTap">
+            <image src="{{item.image}}" mode="aspectFit" draggable="false" class="sticker-image" />
+            <text wx:if="{{item.character}}" class="character-mouth">{{item.face}}</text>
+          </movable-view>
+        </movable-area>
+      </view>
+      <view class="scene-caption">
+        <text>{{acting ? '让角色动起来，给它们讲讲故事吧' : selectedLabel ? '选中了' + selectedLabel + ' · 拖一拖，或点空白处搬过去' : '选贴纸，摆出你自己的小世界'}}</text>
+        <button class="small-button" bindtap="onBackground" wx:if="{{!acting}}">{{background === 'shop' ? '□ 白纸' : '⌂ 小店'}}</button>
+      </view>
+    </view>
+
+    <view class="materials-panel" wx:if="{{!acting}}">
+      <view class="panel-heading"><text>我的材料盒</text><text class="panel-note">随便选，随便摆</text></view>
+      <scroll-view scroll-y="{{true}}" class="materials-scroll">
+        <view class="materials-grid">
+          <button wx:for="{{materials}}" wx:key="id" class="material" data-asset="{{item.id}}" bindtap="onAdd" disabled="{{!ready}}" aria-label="{{'添加' + item.label}}">
+            <image src="{{item.image}}" mode="aspectFit" class="material-image" /><text>{{item.label}}</text>
+          </button>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="acting-panel" wx:else><text class="acting-icon">☀</text><text class="acting-title">故事由你来讲</text><text>今天谁来做客？</text><text>接下来发生什么？</text><button bindtap="onSound">♫ 小铃声</button></view>
+  </view>
+
+  <view class="toolbar">
+    <view class="edit-actions">
+      <button bindtap="onUndo" disabled="{{!canUndo}}" aria-label="撤销上一步">↶ 撤销</button>
+      <button bindtap="onPickNext" disabled="{{!items.length}}">☞ 换一张</button>
+      <block wx:if="{{!acting}}">
+        <button bindtap="onCopy" disabled="{{!selectedId}}">＋ 复制</button>
+        <button bindtap="onFront" disabled="{{!selectedId}}">↑ 放前面</button>
+        <button bindtap="onRemove" disabled="{{!selectedId}}">－ 拿走</button>
+      </block>
+      <block wx:if="{{selectedCharacter}}">
+        <button class="face-button" data-value="happy" bindtap="onExpression" aria-label="开心">◡</button>
+        <button class="face-button" data-value="worried" bindtap="onExpression" aria-label="担心">﹏</button>
+        <button class="face-button" data-value="sad" bindtap="onExpression" aria-label="难过">︵</button>
+      </block>
+    </view>
+    <view class="save-status {{saveFailed ? 'save-warning' : ''}}" bindtap="onRetrySave"><text>{{saveStatus}}</text></view>
+  </view>
+</view>

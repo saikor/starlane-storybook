@@ -1,0 +1,12 @@
+{
+  "pages": ["pages/studio/studio"],
+  "window": {
+    "navigationBarTitleText": "星星街 · 故事小册子",
+    "navigationBarBackgroundColor": "#fff8eb",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#fff8eb"
+  },
+  "pageOrientation": "landscape",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
