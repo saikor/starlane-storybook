@@ -4,9 +4,9 @@
     "navigationBarTitleText": "星星街 · 故事小册子",
     "navigationBarBackgroundColor": "#fff8eb",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#fff8eb"
+    "backgroundColor": "#fff8eb",
+    "pageOrientation": "landscape"
   },
-  "pageOrientation": "landscape",
   "style": "v2",
   "sitemapLocation": "sitemap.json"
 }

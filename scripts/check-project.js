@@ -8,7 +8,8 @@ const config = json('project.config.json');
 assert.equal(config.compileType, 'miniprogram');
 assert.equal(config.miniprogramRoot, 'miniprogram/');
 const app = json('miniprogram/app.json');
-assert.equal(app.pageOrientation, 'landscape');
+assert.equal(app.window.pageOrientation, 'landscape');
+assert.equal(app.pageOrientation, undefined, 'Orientation belongs inside app.window, not at the app root.');
 const programRoot = path.join(root, config.miniprogramRoot);
 function filesIn(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? filesIn(path.join(directory, entry.name)) : [path.join(directory, entry.name)]);
