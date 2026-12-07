@@ -42,5 +42,13 @@ const voice = fs.readFileSync(path.join(programRoot, 'assets/audio/welcome.wav')
 assert.equal(voice.subarray(0, 4).toString(), 'RIFF');
 assert.equal(voice.subarray(8, 12).toString(), 'WAVE');
 assert.ok(voice.length > 1000);
+const { tasks, feedback } = require('../miniprogram/config/invitations');
+for (const item of [...tasks, ...Object.values(feedback)]) {
+  const data = fs.readFileSync(path.join(programRoot, item.audio));
+  assert.equal(data.subarray(0, 4).toString(), 'RIFF');
+  assert.equal(data.subarray(8, 12).toString(), 'WAVE');
+  assert.ok(data.length > 1000, `Empty voice: ${item.audio}`);
+}
+console.log(`Local mini-program source/assets: ${filesIn(programRoot).reduce((sum, file) => sum + fs.statSync(file).size, 0)} bytes (not the upload package measurement).`);
 console.log('PASS: JS syntax, JSON, page routes, event handler names and packaged assets.');
 console.log('Not checked: WeChat WXML/WXSS compilation, simulator rendering or Android behavior.');

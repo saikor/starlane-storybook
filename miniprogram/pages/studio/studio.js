@@ -304,6 +304,11 @@ Page({
     this._audio.stop();
     wx.reLaunch({ url: '/pages/bookshelf/bookshelf' });
   },
+  onInvitations() {
+    if (this._missingBook || !this._canLeavePage()) return;
+    this._audio.stop();
+    wx.navigateTo({ url: `/pages/invitations/invitations?muted=${this.data.muted ? '1' : '0'}`, fail: () => wx.showToast({ title: '暂时没打开，可以继续自己的故事。', icon: 'none' }) });
+  },
   onBackground() { this._change({ type: 'background', value: this.data.background === 'shop' ? 'blank' : 'shop' }); },
   onSound() { this._audio.play('/assets/audio/chime.wav'); },
   onMute() {

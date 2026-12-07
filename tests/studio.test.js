@@ -14,6 +14,7 @@ function studio(initial = {}) {
   let definition;
   const memory = structuredClone(initial);
   const scheduled = new Map();
+  const routes = [];
   let timer = 0;
   const api = {
     getStorageSync(key) { return memory[key]; },
@@ -21,7 +22,7 @@ function studio(initial = {}) {
     createSelectorQuery() {
       return { in() { return this; }, select() { return this; }, boundingClientRect(callback) { this.callback = callback; return this; }, exec() { this.callback({ left: 20, top: 40, width: 510, height: 300 }); } };
     },
-    showToast() {}, showModal() {}, reLaunch() {},
+    showToast() {}, showModal() {}, reLaunch() {}, navigateTo(options) { routes.push(options.url); },
     createInnerAudioContext() { return { onError() {}, stop() {}, play() {}, destroy() {} }; }
   };
   vm.runInNewContext(fs.readFileSync(sourcePath, 'utf8'), {
@@ -31,7 +32,7 @@ function studio(initial = {}) {
   }, { filename: sourcePath });
   const page = { ...definition, data: structuredClone(definition.data), setData(value, callback) { Object.assign(this.data, value); if (callback) callback(); } };
   page.onLoad(); page.onReady();
-  return { page, api, memory, flush() { const callbacks = [...scheduled.values()]; scheduled.clear(); callbacks.forEach((callback) => callback()); } };
+  return { page, api, memory, routes, flush() { const callbacks = [...scheduled.values()]; scheduled.clear(); callbacks.forEach((callback) => callback()); } };
 }
 function itemEvent(id, detail = {}) { return { currentTarget: { dataset: { id } }, detail }; }
 
@@ -154,4 +155,16 @@ test('three-page cap leaves all pages intact and a failed save prevents switchin
   page.onPrevious();
   assert.equal(page._pageId, current);
   assert.equal(page.data.saveFailed, true);
+});
+
+test('invitations navigate to an independent page without changing book contents or undo history', () => {
+  const { page, memory, routes } = studio();
+  page.onAdd({ currentTarget: { dataset: { asset: 'rabbit' } } });
+  const before = JSON.stringify(memory[KEY]);
+  const history = JSON.stringify(page._history);
+  page.onInvitations(); page.onHide(); page.onShow();
+  assert.equal(routes.length, 1);
+  assert.ok(routes[0].startsWith('/pages/invitations/invitations'));
+  assert.equal(JSON.stringify(memory[KEY]), before);
+  assert.equal(JSON.stringify(page._history), history);
 });

@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/bookshelf/bookshelf", "pages/studio/studio"],
+  "pages": ["pages/bookshelf/bookshelf", "pages/studio/studio", "pages/invitations/invitations"],
   "window": {
     "navigationBarTitleText": "星星街 · 故事小册子",
     "navigationBarBackgroundColor": "#fff8eb",

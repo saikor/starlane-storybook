@@ -2,6 +2,7 @@
   <view class="topbar">
     <view class="book-heading"><button class="shelf-back" bindtap="onBookshelf" disabled="{{dragging}}">‹ 书架</button><view class="title-group"><text class="eyebrow">星星街 · 我的故事</text><text class="title">{{bookTitle}}</text></view></view>
     <view class="top-actions">
+      <button class="invitation-button" bindtap="onInvitations" disabled="{{dragging}}">✉ 小邀请</button>
       <button bindtap="onHelp" aria-label="查看玩法">？</button>
       <button bindtap="onMute" aria-label="切换声音">{{muted ? '🔇' : '🔊'}}</button>
       <button class="button-primary" bindtap="onMode">{{acting ? '✂ 回来布置' : '▶ 开始演'}}</button>
