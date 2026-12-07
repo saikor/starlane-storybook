@@ -1,11 +1,16 @@
 <view class="studio">
   <view class="topbar">
-    <view class="title-group"><text class="eyebrow">星星街 · 故事小册子</text><text class="title">我的甜品小世界</text></view>
+    <view class="book-heading"><button class="shelf-back" bindtap="onBookshelf" disabled="{{dragging}}">‹ 书架</button><view class="title-group"><text class="eyebrow">星星街 · 我的故事</text><text class="title">{{bookTitle}}</text></view></view>
     <view class="top-actions">
       <button bindtap="onHelp" aria-label="查看玩法">？</button>
       <button bindtap="onMute" aria-label="切换声音">{{muted ? '🔇' : '🔊'}}</button>
       <button class="button-primary" bindtap="onMode">{{acting ? '✂ 回来布置' : '▶ 开始演'}}</button>
     </view>
+  </view>
+
+  <view class="page-navigation">
+    <view class="page-tabs"><button bindtap="onPrevious" disabled="{{!canPrevious || dragging}}" aria-label="上一页">‹</button><button wx:for="{{pageTabs}}" wx:key="id" class="page-tab {{item.active ? 'page-tab-active' : ''}}" data-page="{{item.id}}" bindtap="onPageSelect" disabled="{{dragging}}">{{item.number}} <text wx:if="{{item.count}}">✦</text></button><button bindtap="onNext" disabled="{{!canNext || dragging}}" aria-label="下一页">›</button><text class="page-count">第 {{pageNumber}} 页 / {{pageCount}} 页</text></view>
+    <view class="page-create"><button bindtap="onCopyPage" disabled="{{!canAddPage || dragging}}">▣ 复制这一页</button><button bindtap="onNewPage" disabled="{{!canAddPage || dragging}}">＋ 新的一页</button></view>
   </view>
 
   <view class="workspace">
@@ -15,7 +20,7 @@
           <view wx:if="{{background === 'shop'}}" class="scenery">
             <view class="wall-dots"></view>
             <view class="window"><view class="window-sun"></view><view class="window-cross"></view></view>
-            <view class="shelf"></view><view class="floor"></view>
+            <view class="awning"></view><view class="shop-sign"><text>✿</text></view><view class="shelf"></view><view class="floor"></view>
           </view>
           <view wx:if="{{!items.length}}" class="empty-scene"><text class="empty-icon">✦</text><text>这里会发生什么故事？</text><text class="empty-small">从右边选个朋友吧 →</text></view>
           <movable-view wx:for="{{items}}" wx:key="id" class="sticker {{selectedId === item.id ? 'selected' : ''}}" style="width:{{itemSize}}px;height:{{itemSize}}px;z-index:{{item.layer}}" x="{{item.px}}" y="{{item.py}}" direction="all" animation="{{false}}" inertia="{{false}}" out-of-bounds="{{false}}" data-id="{{item.id}}" bindtouchstart="onItemStart" bindtouchend="onItemEnd" bindtouchcancel="onItemEnd" bindchange="onItemChange" catchtap="onItemTap">

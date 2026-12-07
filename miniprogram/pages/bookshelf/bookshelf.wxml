@@ -1,0 +1,27 @@
+<view class="bookshelf">
+  <view class="shelf-header">
+    <view><text class="eyebrow">星星街 · 故事小册子</text><view class="shelf-title">我的故事书架 <text>✦</text></view></view>
+    <view class="header-actions"><button wx:if="{{activeBookId}}" bindtap="onContinue" disabled="{{busy}}">▶ 接着讲</button><button class="button-primary" bindtap="onNew" disabled="{{busy}}">＋ 做一本新故事</button></view>
+  </view>
+  <view class="shelf-message"><text>{{message}}</text><button wx:if="{{saveFailed}}" bindtap="onRetry">重试保存</button></view>
+  <scroll-view class="book-scroll" scroll-x="{{true}}">
+    <view class="book-row">
+      <view wx:for="{{books}}" wx:key="id" class="book-card">
+        <button class="book-cover" style="background:{{item.cover.color}};color:{{item.cover.accent}}" data-id="{{item.id}}" bindtap="onOpen" disabled="{{busy}}" aria-label="{{'打开' + item.title}}">
+          <view class="book-binding"></view><text class="cover-symbol">{{item.cover.symbol}}</text><text class="book-title">{{item.title}}</text>
+          <view class="cover-preview {{item.previewBackground}}"><view class="preview-floor" wx:if="{{item.previewBackground === 'shop'}}"></view><image wx:for="{{item.preview}}" wx:for-item="sticker" wx:key="id" class="preview-sticker" src="{{sticker.image}}" style="left:{{sticker.left}}%;top:{{sticker.top}}%" mode="aspectFit" /><text class="preview-empty" wx:if="{{!item.preview.length}}">你的故事，从这里开始</text></view>
+          <view class="book-bottom"><text>{{item.pageCount}} 页故事</text><text>翻开 →</text></view>
+        </button>
+        <view class="book-actions"><button data-id="{{item.id}}" bindtap="onEditCover">✿ 换封面</button><button class="parent-button" data-id="{{item.id}}" bindtap="onParentDelete">家长整理</button></view>
+      </view>
+      <button class="new-book" bindtap="onNew"><text class="new-symbol">＋</text><text>把新故事装进来</text><text class="new-subtitle">选封面 · 搭场景 · 翻页讲</text></button>
+    </view>
+  </scroll-view>
+  <view class="shelf-footer"><text>☁ 不赶时间，也没有标准结局</text><text>作品保存在这台设备</text></view>
+  <view class="cover-overlay" wx:if="{{choosing}}">
+    <view class="cover-dialog"><view class="cover-dialog-heading"><text>{{editingBookId ? '给故事换一件新衣服' : '给你的故事选个封面'}}</text><button bindtap="onCancelCover">返回</button></view>
+      <view class="cover-options"><button wx:for="{{covers}}" wx:key="id" data-cover="{{item.id}}" bindtap="onChooseCover" class="cover-option" style="background:{{item.color}};color:{{item.accent}}"><text>{{item.symbol}}</text><text>{{item.title}}</text></button></view>
+      <text class="cover-dialog-note">里面发生什么故事，都由你决定。</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,19 @@
+.bookshelf { height: 100vh; box-sizing: border-box; padding: 12px max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left)); display: flex; flex-direction: column; background: #fff8eb; }
+.shelf-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.eyebrow { font-size: 10px; letter-spacing: 2px; color: #9b816b; }
+.shelf-title { font-size: 25px; font-weight: bold; margin-top: 3px; }.shelf-title text { color: #cfa557; }
+.header-actions { display: flex; gap: 8px; }.header-actions button { font-size: 12px; }
+.shelf-message { min-height: 29px; font-size: 11px; color: #9a836c; display: flex; align-items: center; justify-content: space-between; }.shelf-message button { min-height: 28px; background: #ffe7bf; font-size: 11px; }
+.book-scroll { flex: 1; min-height: 0; height: 0; white-space: nowrap; }
+.book-row { display: flex; gap: 22px; height: 100%; align-items: center; padding: 4px 8px 5px 0; box-sizing: border-box; }
+.book-card { width: 205px; height: 100%; max-height: 292px; flex-shrink: 0; display: flex; flex-direction: column; }
+.book-cover { position: relative; width: 100% !important; flex: 1; min-height: 110px; box-shadow: 4px 4px 0 #ddcdb8; border-radius: 5px 18px 18px 5px; flex-direction: column; padding: 10px 16px 10px 22px; overflow: hidden; }
+.book-binding { position: absolute; left: 7px; top: 0; bottom: 0; width: 3px; background: rgba(100,70,40,.12); }
+.cover-symbol { font-size: 25px; line-height: 1.1; }.book-title { display: block; font-size: 16px; font-weight: bold; margin: 6px 0; white-space: normal; }
+.cover-preview { position: relative; background: #fffcf3; border: 3px solid rgba(255,255,255,.55); border-radius: 10px; width: 100%; flex: 1; max-height: 103px; min-height: 44px; overflow: hidden; }
+.cover-preview.shop { background: #ffedcc; }.preview-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 31%; background: #e9d4b6; }.preview-sticker { position: absolute; width: 16%; height: 28%; }.preview-empty { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 10px; color: #b3987e; }
+.book-bottom { display: flex; justify-content: space-between; width: 100%; font-size: 10px; margin-top: 8px; }.book-actions { display: flex; justify-content: space-between; margin-top: 8px; gap: 6px; }.book-actions button { min-height: 32px; font-size: 10px; background: transparent; }.book-actions .parent-button { color: #a89a8b; font-size: 10px; }
+.new-book { width: 170px !important; height: 80%; max-height: 240px; border: 2px dashed #dbcab1; background: #faf1df; flex-direction: column; gap: 9px; font-size: 13px; }.new-symbol { font-size: 36px; color: #bfa27c; }.new-subtitle { font-size: 10px; color: #ad957b; }
+.shelf-footer { display: flex; justify-content: space-between; font-size: 10px; color: #a08e7a; padding-top: 10px; }
+.cover-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(67,51,41,.3); display: flex; justify-content: center; align-items: center; }.cover-dialog { width: 80%; max-width: 650px; background: #fffaf0; border-radius: 22px; padding: 20px; box-sizing: border-box; }.cover-dialog-heading { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 17px; gap: 12px; }.cover-dialog-heading button { min-height: 36px; font-size: 12px; background: #f2e8d8; }.cover-options { display: flex; gap: 15px; margin: 16px 0; }.cover-option { flex: 1; height: 110px; flex-direction: column; gap: 12px; white-space: normal; font-size: 13px; }.cover-option text:first-child { font-size: 31px; }.cover-dialog-note { font-size: 11px; color: #a58c73; }
+@media (max-height: 330px) { .bookshelf { padding-top: 5px; }.shelf-title { font-size: 20px; }.shelf-message { min-height: 24px; }.cover-symbol { font-size: 18px; }.book-title { font-size: 13px; margin: 3px 0; }.book-actions { margin-top: 4px; }.shelf-footer { padding-top: 5px; } }

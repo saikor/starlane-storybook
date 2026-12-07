@@ -1,10 +1,10 @@
 const sceneCore = require('../../core/scene');
 const { materials } = require('../../config/materials');
-const { createStorage } = require('../../utils/storage');
+const bookCore = require('../../core/books');
+const { createLibraryStorage } = require('../../utils/library-storage');
 const { createAudio } = require('../../utils/audio');
 
-let sequence = 0;
-function newId() { sequence += 1; return `item_${Date.now()}_${sequence}`; }
+function newId() { return bookCore.newId('item'); }
 
 Page({
   data: {
@@ -23,13 +23,34 @@ Page({
     background: 'shop',
     saveStatus: '准备小场景…',
     saveFailed: false,
-    storageProtected: false
+    storageProtected: false,
+    bookTitle: '',
+    pageNumber: 1,
+    pageCount: 1,
+    pageTabs: [],
+    canPrevious: false,
+    canNext: false,
+    canAddPage: true,
+    dragging: false
   },
 
-  onLoad() {
-    this._store = createStorage(wx);
+  onLoad(options = {}) {
+    this._store = createLibraryStorage(wx);
     const loaded = this._store.load();
-    this._history = sceneCore.createHistory(loaded.scene);
+    this._library = loaded.library;
+    this._bookId = options.bookId || this._library.activeBookId;
+    this._missingBook = Boolean(options.bookId && !this._library.books.some((book) => book.id === options.bookId));
+    if (!this._bookId && !this._missingBook) {
+      const book = bookCore.createBook();
+      this._library = bookCore.addBook(this._library, book);
+      this._bookId = book.id;
+      this._dirty = true;
+    }
+    this._histories = new Map();
+    const book = this._library.books.find((entry) => entry.id === this._bookId);
+    this._pageId = book && book.activePageId;
+    this._history = sceneCore.createHistory(book ? book.pages.find((page) => page.id === this._pageId).scene : sceneCore.emptyScene());
+    if (this._pageId) this._histories.set(this._pageId, this._history);
     this._audio = createAudio(wx, (title) => wx.showToast({ title, icon: 'none' }));
     this._bounds = null;
     this._drag = null;
@@ -39,9 +60,16 @@ Page({
     this.setData({
       storageProtected: protectedStorage,
       saveFailed: protectedStorage,
-      saveStatus: protectedStorage ? '旧作品已保护，请家长处理' : loaded.status === 'loaded' ? '接着上次的故事' : loaded.status === 'recovered' ? '已找回备份作品' : '还没有作品，选一张贴纸吧'
+      saveStatus: protectedStorage ? '旧作品已保护，请家长处理' : loaded.status === 'loaded' ? '接着上次的故事' : loaded.status === 'recovered' ? '已找回备份作品' : loaded.status === 'migrated' ? '上次的场景，已经装进故事书' : '选一张贴纸，开始第一页吧'
     });
     this._render();
+    if (this._missingBook) {
+      wx.showToast({ title: '这本故事暂时找不到，回书架看看吧。', icon: 'none' });
+      wx.reLaunch({ url: '/pages/bookshelf/bookshelf' });
+    } else if (loaded.status === 'migrated' || this._dirty) {
+      this._dirty = true;
+      this._save();
+    }
   },
 
   onReady() { this._measure(); },
@@ -62,7 +90,7 @@ Page({
   },
 
   _measure() {
-    if (!this._visible) return;
+    if (!this._visible || this._missingBook) return;
     wx.createSelectorQuery().in(this).select('.stage-wrap').boundingClientRect((rect) => {
       if (!this._visible || !rect || !rect.width || !rect.height) return;
       const width = Math.floor(Math.min(rect.width, rect.height * 1.7));
@@ -84,7 +112,16 @@ Page({
     const selected = scene.items.find((item) => item.id === this.data.selectedId);
     const metadata = selected && materials.find((item) => item.id === selected.assetId);
     const bounds = { width: this.data.stageWidth, height: this.data.stageHeight };
+    const book = this._library.books.find((entry) => entry.id === this._bookId);
+    const pageIndex = book ? book.pages.findIndex((page) => page.id === this._pageId) : 0;
     this.setData({
+      bookTitle: book ? book.title : '回书架看看',
+      pageNumber: pageIndex + 1,
+      pageCount: book ? book.pages.length : 1,
+      pageTabs: book ? book.pages.map((page, index) => ({ id: page.id, number: index + 1, active: page.id === this._pageId, count: page.id === this._pageId ? scene.items.length : page.scene.items.length })) : [],
+      canPrevious: pageIndex > 0,
+      canNext: Boolean(book && pageIndex < book.pages.length - 1),
+      canAddPage: Boolean(book && book.pages.length < bookCore.MAX_PAGES),
       items: scene.items.map((item, index) => ({
         ...sceneCore.toPixels(item, bounds, this.data.itemSize),
         image: materials.find((material) => material.id === item.assetId).image,
@@ -113,12 +150,16 @@ Page({
   },
 
   _save() {
-    const result = this._store.save(this._history.scene);
+    if (this._missingBook) return false;
+    this._histories.set(this._pageId, this._history);
+    this._library = bookCore.setPageScene(this._library, this._bookId, this._pageId, this._history.scene);
+    const result = this._store.save(this._library);
     this._dirty = !result.ok;
     this.setData({
       saveFailed: !result.ok,
-      saveStatus: result.ok ? '作品已保存在这台设备' : result.reason === 'protected' ? '旧作品已保护，请家长处理' : '还没保存好，点这里重试'
+      saveStatus: result.ok ? '整本故事已保存在这台设备' : result.reason === 'protected' ? '旧作品已保护，请家长处理' : '还没保存好，点这里重试'
     });
+    return result.ok;
   },
 
   onAdd(event) {
@@ -138,11 +179,13 @@ Page({
     if (!this.data.ready) return;
     this._finishDrag();
     const id = event.currentTarget.dataset.id;
+    const selected = this._history.scene.items.find((item) => item.id === id);
+    if (!selected) return;
     this._drag = { id };
     this._draft = this._history.scene;
-    this.setData({ selectedId: id });
+    this.setData({ selectedId: id, dragging: true });
     // Do not rebuild movable-view nodes during an active native drag.
-    const material = materials.find((entry) => entry.id === this._history.scene.items.find((item) => item.id === id).assetId);
+    const material = materials.find((entry) => entry.id === selected.assetId);
     this.setData({ selectedLabel: material.label, selectedCharacter: Boolean(material.character) });
   },
 
@@ -165,6 +208,7 @@ Page({
     const history = sceneCore.commit(this._history, this._draft);
     this._drag = null;
     this._draft = null;
+    this.setData({ dragging: false });
     const changed = history !== this._history;
     this._history = history;
     this._render();
@@ -211,6 +255,55 @@ Page({
     this._history = next; this._dirty = true; this._render(); this._save();
   },
   onMode() { this._finishDrag(); this.setData({ acting: !this.data.acting }); },
+  _canLeavePage() {
+    if (this._drag) return false;
+    return !this._dirty || this._save();
+  },
+  _showPage(library) {
+    this._audio.stop();
+    this._histories.set(this._pageId, this._history);
+    this._library = library;
+    const book = library.books.find((entry) => entry.id === this._bookId);
+    this._pageId = book.activePageId;
+    const page = book.pages.find((entry) => entry.id === this._pageId);
+    this._history = this._histories.get(page.id) || sceneCore.createHistory(page.scene);
+    this.setData({ selectedId: '' });
+    this._dirty = true;
+    this._render();
+    this._save();
+  },
+  onPageSelect(event) {
+    if (!this._canLeavePage()) return;
+    const id = event.currentTarget.dataset.page;
+    if (id === this._pageId) return;
+    this._showPage(bookCore.selectPage(this._library, this._bookId, id));
+  },
+  onPrevious() { this._turnPage(-1); },
+  onNext() { this._turnPage(1); },
+  _turnPage(direction) {
+    if (!this._canLeavePage()) return;
+    const book = this._library.books.find((entry) => entry.id === this._bookId);
+    const index = book.pages.findIndex((page) => page.id === this._pageId);
+    const target = book.pages[index + direction];
+    if (target) this._showPage(bookCore.selectPage(this._library, book.id, target.id));
+  },
+  onNewPage() { this._appendPage(false); },
+  onCopyPage() { this._appendPage(true); },
+  _appendPage(copy) {
+    if (!this._canLeavePage()) return;
+    const next = bookCore.appendPage(this._library, this._bookId, copy ? this._pageId : null);
+    if (next === this._library) {
+      wx.showToast({ title: '这本已有三页啦，可以继续改，也可以回书架做一本新的。', icon: 'none' });
+      return;
+    }
+    this.setData({ acting: false });
+    this._showPage(next);
+  },
+  onBookshelf() {
+    if (!this._canLeavePage()) return;
+    this._audio.stop();
+    wx.reLaunch({ url: '/pages/bookshelf/bookshelf' });
+  },
   onBackground() { this._change({ type: 'background', value: this.data.background === 'shop' ? 'blank' : 'shop' }); },
   onSound() { this._audio.play('/assets/audio/chime.wav'); },
   onMute() {
@@ -221,7 +314,7 @@ Page({
     this._audio.play('/assets/audio/welcome.wav');
     wx.showModal({
       title: '一起搭个小场景',
-      content: '点右边的贴纸放进来。选中后可以拖动，也可以点场景空白处搬过去。用“换一张”能选到被挡住的贴纸。“开始演”后移动角色，自己给它们配音。作品自动保存在这台设备。',
+      content: '点右边的材料搭场景，开始演时给角色配音。“复制这一页”能留下原来的布置，接着讲下一幕；也可以加一张白纸。每本最多三页，随时回书架再做一本。作品保存在这台设备。',
       showCancel: false,
       confirmText: '知道啦'
     });

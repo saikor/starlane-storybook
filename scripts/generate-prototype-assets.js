@@ -54,7 +54,30 @@ const drawings = {
     ellipse(50, 30, 8, 8, '#f4d48d'); rect(31, 65, 38, 24, '#b98868'); rect(28, 62, 44, 7, '#d0a389');
   },
   triangle() { triangle(50, 12, 80, 73, ink); triangle(50, 16, 72, 65, '#b4d0bc'); },
-  circle() { outlinedEllipse(50, 50, 33, 33, '#edbac5'); ellipse(40, 39, 8, 6, '#f9d7df'); }
+  circle() { outlinedEllipse(50, 50, 33, 33, '#edbac5'); ellipse(40, 39, 8, 6, '#f9d7df'); },
+  table() {
+    rect(23, 49, 7, 37, ink); rect(70, 49, 7, 37, ink); rect(25, 49, 3, 34, '#c4936b'); rect(72, 49, 3, 34, '#c4936b');
+    rect(13, 40, 74, 13, ink); rect(15, 41, 70, 8, '#ddb48b'); outlinedEllipse(50, 38, 36, 12, '#ebc9a5');
+  },
+  chair() {
+    rect(29, 20, 42, 38, ink); rect(32, 23, 36, 32, '#b9d4c7');
+    rect(27, 60, 6, 27, ink); rect(67, 60, 6, 27, ink); rect(24, 54, 52, 12, ink); rect(26, 56, 48, 7, '#c9e1d1');
+  },
+  juice() {
+    rect(58, 10, 4, 42, ink); rect(59, 10, 2, 42, '#ce8b96');
+    rect(27, 31, 46, 53, ink); rect(29, 34, 42, 47, '#ffdc9d'); rect(29, 49, 42, 32, '#eeb47e');
+    outlinedEllipse(50, 32, 22, 5, '#fff0cd'); ellipse(42, 57, 5, 6, '#fff0cd'); outlinedEllipse(72, 37, 12, 12, '#f4c47c');
+  },
+  strawberry() {
+    outlinedEllipse(50, 51, 26, 30, '#dc8d93'); triangle(50, 38, 39, 37, '#dc8d93');
+    ellipse(50, 25, 6, 13, '#8bb395'); ellipse(39, 28, 12, 5, '#8bb395'); ellipse(61, 28, 12, 5, '#8bb395');
+    [[38,45],[55,42],[47,57],[62,56],[39,64],[52,71]].forEach(([x,y])=>ellipse(x,y,1.8,2.5,'#ffe7bd'));
+  },
+  rectangle() { rect(12, 25, 76, 50, ink); rect(14, 27, 72, 46, '#c0c7e2'); rect(21, 34, 17, 5, '#e0e2f1'); },
+  star() {
+    const points = Array.from({length:10},(_,i)=>{const angle=-Math.PI/2+i*Math.PI/5;const radius=i%2?16:37;return [50+Math.cos(angle)*radius,50+Math.sin(angle)*radius];});
+    shape((x,y)=>{let inside=false;for(let i=0,j=9;i<10;j=i++){const [xi,yi]=points[i];const [xj,yj]=points[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;}return inside;},'#e9c577');
+  }
 };
 
 function crc32(buffer) {
@@ -103,4 +126,4 @@ for (let index = 0; index < sampleCount; index += 1) {
   wav.writeInt16LE(Math.round(Math.sin(2 * Math.PI * frequency * t) * envelope * 4500), 44 + index * 2);
 }
 fs.writeFileSync(path.join(root, 'audio', 'chime.wav'), wav);
-console.log('Generated 8 original placeholder PNGs and one audio-test WAV.');
+console.log(`Generated ${Object.keys(drawings).length} original placeholder PNGs and one audio-test WAV.`);
